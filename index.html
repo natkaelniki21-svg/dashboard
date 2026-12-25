@@ -2,1525 +2,1531 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дашборд руководителя образовательного отдела</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Дашборд руководителя образовательного отдела — Поколение (2026)</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sec: #6b7280;
+            --border: #e5e7eb;
         }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: #f5f7fa;
-            color: #1a1a1a;
+            margin: 0;
+            padding: 24px;
+            background-color: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            line-height: 1.5;
         }
-
-        .container {
-            display: flex;
-            min-height: 100vh;
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
-
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
-            background: #fff;
-            border-right: 1px solid #e5e7eb;
-            padding: 20px 0;
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
-        .logo {
-            padding: 0 20px 20px;
-            border-bottom: 1px solid #e5e7eb;
-            margin-bottom: 20px;
-        }
-
-        .logo h2 {
-            color: #10b981;
-            font-size: 20px;
-        }
-
-        .nav-section {
-            margin-bottom: 20px;
-        }
-
-        .nav-title {
-            padding: 0 20px 10px;
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #9ca3af;
-            font-weight: 600;
-        }
-
-        .nav-item {
-            padding: 12px 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.2s;
-            border-left: 3px solid transparent;
-        }
-
-        .nav-item:hover {
-            background: #f9fafb;
-        }
-
-        .nav-item.active {
-            background: #ecfdf5;
-            border-left-color: #10b981;
-            color: #10b981;
-        }
-
-        .nav-icon {
-            width: 20px;
-            height: 20px;
-            opacity: 0.7;
-        }
-
-        .nav-item.active .nav-icon {
-            opacity: 1;
-        }
-
-        /* Main Content */
-        .main-content {
-            flex: 1;
-            margin-left: 260px;
-            padding: 30px;
-        }
-
-        /* Header */
-        .header {
-            margin-bottom: 30px;
-        }
-
-        .greeting {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
-        .header-controls {
+        header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+        h1 { font-size: 24px; margin: 0; }
+        h2 { font-size: 20px; margin: 24px 0 16px; }
+        h3 { font-size: 16px; margin: 0 0 12px; color: var(--text-sec); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+        h4 { font-size: 14px; margin: 0 0 8px; color: var(--text-main); font-weight: 600;}
+        
+        .greeting { font-size: 18px; color: var(--text-sec); margin-bottom: 24px; }
+        
+        .grid { display: grid; gap: 20px; margin-bottom: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
         }
 
-        .period-selector {
-            display: flex;
-            gap: 8px;
-            background: #fff;
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .period-btn {
-            padding: 8px 16px;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-
-        .period-btn.active {
-            background: #10b981;
-            color: white;
-        }
-
-        .filters {
-            display: flex;
-            gap: 10px;
-        }
-
-        .filter-select {
-            padding: 8px 12px;
-            border: 1px solid #e5e7eb;
-            border-radius: 6px;
-            background: #fff;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        /* KPI Cards */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .kpi-card {
-            background: #fff;
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 20px;
-            border: 1px solid #e5e7eb;
-            position: relative;
-            transition: all 0.2s;
         }
-
-        .kpi-card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-
-        .kpi-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 12px;
-        }
-
-        .kpi-label {
-            font-size: 13px;
-            color: #6b7280;
-            font-weight: 500;
-        }
-
-        .kpi-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-
-        .kpi-icon.green { background: #d1fae5; }
-        .kpi-icon.blue { background: #dbeafe; }
-        .kpi-icon.orange { background: #fed7aa; }
-        .kpi-icon.red { background: #fee2e2; }
-
-        .kpi-value {
-            font-size: 32px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .kpi-target {
-            font-size: 12px;
-            color: #9ca3af;
-            margin-bottom: 8px;
-        }
-
-        .kpi-delta {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .kpi-delta.positive { color: #10b981; }
-        .kpi-delta.negative { color: #ef4444; }
-        .kpi-delta.neutral { color: #f59e0b; }
-
-        .kpi-sparkline {
-            margin-top: 12px;
-            height: 40px;
-        }
-
-        .status-indicator {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .status-green { background: #10b981; }
-        .status-yellow { background: #f59e0b; }
-        .status-red { background: #ef4444; }
-
-        /* Charts Section */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .chart-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .chart-title {
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .chart-subtitle {
-            font-size: 12px;
-            color: #9ca3af;
-            margin-top: 4px;
-        }
-
-        .chart-controls {
-            display: flex;
-            gap: 8px;
-        }
-
-        .chart-btn {
-            padding: 6px 12px;
-            border: 1px solid #e5e7eb;
-            background: #fff;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .chart-btn.active {
-            background: #10b981;
-            color: white;
-            border-color: #10b981;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 280px;
-        }
-
-        /* Funnel */
-        .funnel-container {
+        
+        .kpi-card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-        }
-
-        .funnel-stage {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .funnel-bar {
-            flex: 1;
-            height: 40px;
-            background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            padding: 0 12px;
-            color: white;
-            font-size: 13px;
-            font-weight: 600;
+            gap: 4px;
             position: relative;
+            cursor: help;
+            transition: all 0.2s ease;
         }
-
-        .funnel-label {
-            width: 120px;
-            font-size: 13px;
-            font-weight: 500;
+        .kpi-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+            transform: translateY(-2px);
         }
-
-        .funnel-value {
-            width: 80px;
-            text-align: right;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .funnel-conversion {
-            width: 60px;
-            text-align: right;
+        .kpi-card::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
             font-size: 12px;
-            color: #10b981;
-            font-weight: 600;
+            font-weight: 400;
+            white-space: normal;
+            width: 260px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            line-height: 1.4;
         }
-
-        /* Table */
-        .table-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e5e7eb;
-            margin-bottom: 30px;
-            overflow-x: auto;
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 2px);
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1f2937;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
         }
+        .kpi-card:hover::after,
+        .kpi-card:hover::before {
+            opacity: 1;
+            visibility: visible;
+        }
+        .kpi-label { font-size: 13px; color: var(--text-sec); font-weight: 500; }
+        .kpi-value { font-size: 24px; font-weight: 700; color: var(--text-main); }
+        .kpi-target { font-size: 12px; color: var(--text-sec); }
+        .kpi-delta { font-size: 12px; font-weight: 600; }
+        .delta-up { color: var(--success); }
+        .delta-down { color: var(--danger); }
 
-        .data-table {
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table {
             width: 100%;
             border-collapse: collapse;
-        }
-
-        .data-table th {
-            text-align: left;
-            padding: 12px;
-            font-size: 12px;
-            text-transform: uppercase;
-            color: #9ca3af;
-            font-weight: 600;
-            border-bottom: 2px solid #e5e7eb;
-        }
-
-        .data-table td {
-            padding: 16px 12px;
-            border-bottom: 1px solid #f3f4f6;
             font-size: 14px;
         }
-
-        .data-table tr:hover {
-            background: #f9fafb;
+        th, td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
         }
-
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: var(--text-sec);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        tr:hover { background: #f9fafb; }
+        
         .badge {
             display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
         }
-
         .badge-green { background: #d1fae5; color: #065f46; }
         .badge-yellow { background: #fef3c7; color: #92400e; }
         .badge-red { background: #fee2e2; color: #991b1b; }
 
-        /* Actions Section */
-        .actions-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .action-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .action-item {
+        .chart-container {
             display: flex;
-            align-items: start;
+            flex-direction: column;
             gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #f3f4f6;
+            margin-top: 12px;
         }
-
-        .action-item:last-child {
-            border-bottom: none;
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
-
-        .action-priority {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            margin-top: 6px;
-            flex-shrink: 0;
+        .chart-label {
+            width: 80px;
+            font-size: 13px;
+            color: var(--text-sec);
+            text-align: right;
         }
-
-        .priority-high { background: #ef4444; }
-        .priority-medium { background: #f59e0b; }
-        .priority-low { background: #10b981; }
-
-        .action-content {
+        .chart-bars {
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .bar {
+            height: 16px;
+            border-radius: 4px;
+            position: relative;
+            transition: width 0.3s ease;
+        }
+        .bar-1 { background: var(--primary); }
+        .bar-2 { background: var(--warning); }
+        .bar-legend {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-sec);
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
         }
 
-        .action-title {
+        .stat-block { margin-bottom: 16px; }
+        .stat-value { font-size: 28px; font-weight: 700; }
+        .stat-desc { font-size: 14px; color: var(--text-sec); }
+        
+        ul.task-list { list-style: none; padding: 0; margin: 0; }
+        ul.task-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        ul.task-list li:last-child { border-bottom: none; }
+        .task-title { font-weight: 500; }
+        .task-meta { font-size: 12px; color: var(--text-sec); }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .kpi-icon.blue { background: #dbeafe; }
+        .kpi-icon.green { background: #d1fae5; }
+        .kpi-icon.purple { background: #e9d5ff; }
+        .kpi-icon.orange { background: #fed7aa; }
+        
+        .chart-card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-header {
+            margin-bottom: 16px;
+        }
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .chart-subtitle {
+            font-size: 13px;
+            color: var(--text-sec);
+            margin-top: 4px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .data-table th, .data-table td {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            text-align: right;
+        }
+        .data-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            text-align: center;
+        }
+        .data-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .resource-card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .resource-title {
             font-size: 14px;
             font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+        .resource-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .resource-item:last-child {
+            border-bottom: none;
+        }
+        .resource-label {
+            font-size: 13px;
+            color: var(--text-sec);
+        }
+        .resource-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .engagement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .engagement-item {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .engagement-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
             margin-bottom: 4px;
         }
-
-        .action-meta {
+        .engagement-label {
             font-size: 12px;
-            color: #9ca3af;
-        }
-
-        .action-status {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            background: #f3f4f6;
-            color: #6b7280;
-        }
-
-        .action-status.new { background: #dbeafe; color: #1e40af; }
-        .action-status.in-progress { background: #fef3c7; color: #92400e; }
-        .action-status.done { background: #d1fae5; color: #065f46; }
-
-        /* Calendar */
-        .calendar-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e5e7eb;
+            color: var(--text-sec);
         }
 
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-            margin-top: 20px;
+            gap: 4px;
+            margin-top: 16px;
         }
-
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .calendar-day-name {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sec);
+            padding: 8px;
+        }
         .calendar-day {
             aspect-ratio: 1;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
             padding: 8px;
             font-size: 12px;
             position: relative;
-            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
-
-        .calendar-day:hover {
-            background: #f9fafb;
-        }
-
-        .calendar-day.has-event {
-            background: #ecfdf5;
-            border-color: #10b981;
-        }
-
         .calendar-day-number {
             font-weight: 600;
-            margin-bottom: 4px;
+            color: var(--text-main);
         }
-
         .calendar-event {
             font-size: 10px;
             padding: 2px 4px;
             border-radius: 3px;
-            margin-bottom: 2px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            margin-top: 2px;
         }
+        .event-main { background: #d1fae5; color: #065f46; }
+        .event-stream { background: #dbeafe; color: #1e40af; }
+        .event-workshop { background: #fef3c7; color: #92400e; }
+        .event-risk { background: #fee2e2; color: #991b1b; }
 
-        .event-main { background: #10b981; color: white; }
-        .event-live { background: #3b82f6; color: white; }
-        .event-workshop { background: #f59e0b; color: white; }
-
-        /* Tooltip */
-        .tooltip {
-            position: relative;
-            cursor: help;
+        .upcoming-event {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
         }
-
-        .tooltip::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1f2937;
-            color: white;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s;
-            z-index: 1000;
+        .upcoming-event:last-child {
+            margin-bottom: 0;
         }
-
-        .tooltip:hover::after {
-            opacity: 1;
+        .event-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
         }
-
-        /* Responsive */
-        @media (max-width: 1200px) {
-            .charts-grid,
-            .actions-grid {
-                grid-template-columns: 1fr;
-            }
+        .event-details {
+            font-size: 13px;
+            color: var(--text-sec);
         }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                display: none;
-            }
-            .main-content {
-                margin-left: 0;
-            }
-            .kpi-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #c1c1c1;
+        .event-status {
+            display: inline-block;
+            padding: 4px 8px;
             border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a8a8a8;
+        .dynamics-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 24px;
+        }
+        @media (max-width: 1024px) {
+            .dynamics-wrapper { grid-template-columns: 1fr; }
+        }
+        .dynamics-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .line-chart-svg {
+            width: 100%;
+            height: 280px;
+            display: block;
+        }
+        .group-legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .group-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-sec);
+        }
+        .group-legend-dot {
+            width: 12px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        .target-legend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-sec);
+            margin-top: 8px;
+        }
+        .target-line-sample {
+            width: 20px;
+            height: 0;
+            border-top: 2px dashed var(--danger);
+        }
+
+        /* ============================================ */
+        /* АДАПТАЦИЯ ДЛЯ ПЛАНШЕТОВ И МАЛЕНЬКИХ НОУТБУКОВ (до 1024px) */
+        /* ============================================ */
+        @media (max-width: 1024px) {
+            body { padding: 16px; }
+            .dashboard-container { padding: 24px; }
+            h1 { font-size: 22px; }
+            h3 { font-size: 15px; }
+            .greeting { font-size: 16px; }
+            .kpi-value { font-size: 22px; }
+            .stat-value { font-size: 24px; }
+            .line-chart-svg { height: 260px; }
+            
+            /* Таблицы P&L и Клиенты/охват — горизонтальный скролл */
+            .chart-card .data-table {
+                font-size: 12px;
+                min-width: 900px;
+            }
+            .chart-card .data-table th,
+            .chart-card .data-table td {
+                padding: 8px 10px;
+                white-space: nowrap;
+            }
+            .chart-card .data-table td:first-child {
+                position: sticky;
+                left: 0;
+                background: #f9fafb;
+                z-index: 2;
+                border-right: 2px solid var(--border);
+                font-weight: 600;
+            }
+            .chart-card .data-table th:first-child {
+                position: sticky;
+                left: 0;
+                background: #e5e7eb;
+                z-index: 3;
+                border-right: 2px solid var(--border);
+            }
+            
+            table { min-width: 800px; }
+            .card .table-wrapper table { min-width: 700px; }
+        }
+
+        /* ============================================ */
+        /* АДАПТАЦИЯ ДЛЯ БОЛЬШИХ ТЕЛЕФОНОВ (до 768px) */
+        /* ============================================ */
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .dashboard-container { padding: 16px; border-radius: 12px; }
+            
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            header button {
+                width: 100%;
+                padding: 10px !important;
+            }
+            
+            h1 { font-size: 20px; }
+            h2 { font-size: 18px; }
+            h3 { font-size: 14px; letter-spacing: 0.3px; }
+            h4 { font-size: 13px; }
+            .greeting { font-size: 14px; margin-bottom: 16px; }
+            
+            .grid { gap: 12px; margin-bottom: 16px; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            
+            .card { padding: 16px; border-radius: 10px; }
+            .kpi-card { padding: 12px; }
+            .kpi-value { font-size: 20px; }
+            .kpi-label { font-size: 12px; }
+            .kpi-target { font-size: 11px; }
+            .stat-value { font-size: 22px; }
+            .stat-desc { font-size: 13px; }
+            
+            .kpi-card::after,
+            .kpi-card::before { display: none; }
+            .kpi-card:hover { transform: none; }
+            
+            table { font-size: 13px; }
+            th, td { padding: 8px 10px; }
+            th { font-size: 11px; }
+            
+            .calendar-day { padding: 4px; font-size: 10px; }
+            .calendar-day-name { font-size: 10px; padding: 4px; }
+            .calendar-event { font-size: 8px; padding: 1px 2px; }
+            
+            .upcoming-event { padding: 12px; }
+            .event-title { font-size: 13px; }
+            .event-details { font-size: 12px; }
+            
+            .dynamics-wrapper { gap: 12px; }
+            .dynamics-card { padding: 16px; }
+            .line-chart-svg { height: 240px; }
+            .group-legend { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .group-legend-item { font-size: 11px; }
+            
+            .engagement-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .engagement-item { padding: 12px; }
+            .engagement-value { font-size: 20px; }
+            
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .chart-card { padding: 12px; }
+            .data-table { font-size: 11px; }
+            .data-table th, .data-table td { padding: 6px 8px; }
+            
+            .resource-card { padding: 12px; }
+            .resource-title { font-size: 13px; }
+            .resource-label, .resource-value { font-size: 12px; }
+            
+            ul.task-list li {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .task-title { font-size: 14px; }
+            .task-meta { font-size: 11px; }
+            
+            .chart-label { width: 60px; font-size: 12px; }
+            
+            /* Блок "Клиенты и охват" — компактный вид */
+            .chart-card .data-table { min-width: 850px; }
+            .chart-card .data-table td:first-child,
+            .chart-card .data-table th:first-child {
+                min-width: 110px;
+                font-size: 11px;
+            }
+            /* Итоговая колонка — выделение */
+            .chart-card .data-table td:last-child,
+            .chart-card .data-table th:last-child {
+                position: sticky;
+                right: 0;
+                background: #f9fafb;
+                z-index: 2;
+                border-left: 2px solid var(--border);
+                font-weight: 700;
+            }
+            .chart-card .data-table th:last-child {
+                background: #e5e7eb;
+                z-index: 3;
+            }
+            
+            .card .table-wrapper { margin: 0 -16px; padding: 0 16px; }
+            .card .table-wrapper table { min-width: 750px; font-size: 12px; }
+            .card .table-wrapper th,
+            .card .table-wrapper td { padding: 8px 10px; }
+            
+            .chart-card > div:last-child { font-size: 10px; padding: 8px; }
+        }
+
+        /* ============================================ */
+        /* АДАПТАЦИЯ ДЛЯ МАЛЕНЬКИХ ТЕЛЕФОНОВ (до 480px) */
+        /* ============================================ */
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .dashboard-container { padding: 12px; border-radius: 8px; }
+            
+            h1 { font-size: 18px; }
+            h3 { font-size: 13px; }
+            .greeting { font-size: 13px; }
+            
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            
+            .kpi-value { font-size: 18px; }
+            .kpi-label { font-size: 11px; }
+            .stat-value { font-size: 20px; }
+            
+            .calendar-day { padding: 2px; font-size: 9px; }
+            .calendar-day-name { font-size: 9px; padding: 2px; }
+            .calendar-event { font-size: 7px; padding: 1px; word-break: break-word; }
+            
+            .engagement-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .engagement-item { padding: 10px; }
+            .engagement-value { font-size: 18px; }
+            .engagement-label { font-size: 11px; }
+            
+            .line-chart-svg { height: 220px; }
+            .group-legend { grid-template-columns: 1fr 1fr; }
+            
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .kpi-icon { width: 28px; height: 28px; font-size: 14px; }
+            .data-table { font-size: 10px; }
+            .data-table th, .data-table td { padding: 5px 6px; }
+            
+            .resource-item { flex-direction: column; gap: 2px; }
+            .resource-label { font-size: 11px; }
+            .resource-value { font-size: 12px; }
+            
+            .badge { font-size: 10px; padding: 3px 6px; }
+            
+            /* Блок "Клиенты и охват" — очень компактный */
+            .chart-card { padding: 10px; border-radius: 8px; }
+            .chart-card .chart-title { font-size: 13px; line-height: 1.3; }
+            .chart-card .chart-subtitle { font-size: 10px; margin-top: 2px; line-height: 1.3; }
+            .chart-card .data-table { font-size: 10px; min-width: 780px; }
+            .chart-card .data-table th,
+            .chart-card .data-table td { padding: 5px 6px; }
+            .chart-card .data-table td:first-child,
+            .chart-card .data-table th:first-child { min-width: 95px; font-size: 10px; }
+            .chart-card .data-table td:last-child,
+            .chart-card .data-table th:last-child { min-width: 60px; font-size: 10px; }
+            .chart-card > div:last-child { font-size: 9px; padding: 6px; margin-top: 8px; }
+            
+            .table-wrapper { margin: 0 -12px; padding: 0 12px; }
+            .table-wrapper table { min-width: 700px; }
+            .table-wrapper th,
+            .table-wrapper td { padding: 6px 8px; font-size: 11px; }
+            
+            .table-wrapper td:first-child,
+            .table-wrapper th:first-child {
+                position: sticky;
+                left: 0;
+                background: #f9fafb;
+                z-index: 2;
+                border-right: 2px solid var(--border);
+                min-width: 90px;
+            }
+            .table-wrapper th:first-child { background: #e5e7eb; z-index: 3; }
+        }
+
+        /* ============================================ */
+        /* iPhone SE и очень маленькие экраны (до 375px) */
+        /* ============================================ */
+        @media (max-width: 375px) {
+            body { padding: 6px; }
+            .dashboard-container { padding: 10px; border-radius: 6px; }
+            
+            h1 { font-size: 16px; }
+            h3 { font-size: 12px; }
+            .greeting { font-size: 12px; }
+            
+            .chart-card { padding: 8px; }
+            .chart-card .chart-title { font-size: 12px; }
+            .chart-card .chart-subtitle { font-size: 9px; }
+            .chart-card .data-table { font-size: 9px; min-width: 720px; }
+            .chart-card .data-table th,
+            .chart-card .data-table td { padding: 4px 5px; }
+            .chart-card .data-table td:first-child,
+            .chart-card .data-table th:first-child { min-width: 85px; font-size: 9px; }
+            .chart-card .data-table td:last-child,
+            .chart-card .data-table th:last-child { min-width: 55px; font-size: 9px; }
+            
+            .table-wrapper table { min-width: 650px; font-size: 10px; }
+            .table-wrapper th,
+            .table-wrapper td { padding: 5px 6px; }
+            
+            .kpi-value { font-size: 16px; }
+            .kpi-label { font-size: 10px; }
+            .kpi-target { font-size: 9px; }
+        }
+
+        /* ============================================ */
+        /* Mac / Большие экраны (от 1440px) */
+        /* ============================================ */
+        @media (min-width: 1440px) {
+            .dashboard-container { max-width: 1600px; }
+            .chart-card .data-table { font-size: 14px; }
+            .chart-card .data-table th,
+            .chart-card .data-table td { padding: 12px 14px; }
+        }
+
+        /* ============================================ */
+        /* Безопасная зона для iPhone (notch) */
+        /* ============================================ */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(12px, env(safe-area-inset-left));
+                padding-right: max(12px, env(safe-area-inset-right));
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
+            }
+        }
+
+        /* ============================================ */
+        /* Landscape orientation на телефонах */
+        /* ============================================ */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .dashboard-container { padding: 12px; }
+            h1 { font-size: 18px; }
+            .greeting { font-size: 13px; margin-bottom: 12px; }
+            .line-chart-svg { height: 200px; }
+            .calendar-day { aspect-ratio: auto; min-height: 40px; }
+        }
+
+        /* ============================================ */
+        /* Accessibility: уменьшение движения */
+        /* ============================================ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="logo">
-                <h2>📚 Образовательный отдел</h2>
+
+<div class="dashboard-container">
+    <header>
+        <div>
+            <h1>Дашборд руководителя образовательного отдела</h1>
+            <div class="greeting">Доброе утро, руководитель · АНО «Поколение» · Обновлено: 25 декабря 2026, 09:00</div>
+        </div>
+        <button style="padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer;">Скачать PDF</button>
+    </header>
+
+    <!-- Блок 1: Стратегические цели -->
+    <div class="card" style="margin-bottom: 24px;">
+        <h3>Стратегические цели (10 лет)</h3>
+        <div class="grid grid-4">
+            <div>
+                <div class="stat-value">32%</div>
+                <div class="stat-desc">Прогресс к цели: 3 200 из 10 000</div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 32%;"></div></div>
             </div>
+            <div>
+                <div class="stat-value">6 800</div>
+                <div class="stat-desc">Осталось набрать за 7 лет (~971 в год)</div>
+            </div>
+            <div>
+                <div class="stat-value">65</div>
+                <div class="stat-desc">Новых групп план на след. год</div>
+            </div>
+            <div>
+                <div class="stat-value">70/30</div>
+                <div class="stat-desc">География: Москва / Регионы</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок 2: Ключевые показатели -->
+    <h3>Ключевые показатели</h3>
+    <div class="grid grid-4" style="margin-bottom: 24px;">
+        <div class="kpi-card" data-tooltip="Посещаемость — процент участников, пришедших на встречи, от численности группы на дату встречи. Формула: attended / group_size × 100">
+            <span class="kpi-label">Посещаемость</span>
+            <span class="kpi-value">76.8%</span>
+            <span class="kpi-target">Цель: 80% <span class="kpi-delta delta-down">↓ -3.2 п.п.</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Средняя оценка встреч по результатам опросов участников (шкала 0-10). Показывает качество программы">
+            <span class="kpi-label">Оценка встреч</span>
+            <span class="kpi-value">9.35</span>
+            <span class="kpi-target">Цель: 8.5 <span class="kpi-delta delta-up">↑ +0.85</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Покрытие опросов — доля участников, заполнивших опрос после встречи. Формула: responses / attended × 100">
+            <span class="kpi-label">Покрытие опросов</span>
+            <span class="kpi-value">90.3%</span>
+            <span class="kpi-target">Цель: 85% <span class="kpi-delta delta-up">↑ +5.3 п.п.</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Количество групп, в которых идут активные встречи в текущем периоде">
+            <span class="kpi-label">Активные группы</span>
+            <span class="kpi-value">6</span>
+            <span class="kpi-target">Цель: 8 групп</span>
+        </div>
+        <div class="kpi-card" data-tooltip="Net Promoter Score — индекс лояльности. % промоутеров минус % критиков. Диапазон от −100 до +100">
+            <span class="kpi-label">NPS</span>
+            <span class="kpi-value">+42</span>
+            <span class="kpi-target">Цель: +50 <span class="kpi-delta delta-up">↑ +8</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Customer Satisfaction Score — средняя оценка удовлетворённости по 5-балльной шкале">
+            <span class="kpi-label">CSAT</span>
+            <span class="kpi-value">4.3</span>
+            <span class="kpi-target">Цель: 4.0 / 5.0 <span class="kpi-delta delta-up">↑ +0.2</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Customer Effort Score — насколько легко участникам взаимодействовать с программой (чем ниже, тем лучше)">
+            <span class="kpi-label">CES</span>
+            <span class="kpi-value">2.8</span>
+            <span class="kpi-target">Цель: ≤ 2.5 <span class="kpi-delta delta-down">↑ +0.3 (ухудшение)</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Customer Satisfaction Index — комплексный индекс удовлетворённости (0-100)">
+            <span class="kpi-label">CSI</span>
+            <span class="kpi-value">76</span>
+            <span class="kpi-target">Цель: 80 <span class="kpi-delta delta-up">↑ +4</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Completion / Outcome Rate — процент участников, достигших результатов программы">
+            <span class="kpi-label">COR</span>
+            <span class="kpi-value">85%</span>
+            <span class="kpi-target">Цель: 80% <span class="kpi-delta delta-up">↑ +5%</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Success Rate — процент участников, успешно завершивших программу и выполнивших ключевые задачи">
+            <span class="kpi-label">Success Rate</span>
+            <span class="kpi-value">72%</span>
+            <span class="kpi-target">Цель: 70% <span class="kpi-delta delta-up">↑ +7%</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Количество групп с посещаемостью ниже 65% или резким падением метрик. Требуют вмешательства руководителя">
+            <span class="kpi-label">Группы в риске</span>
+            <span class="kpi-value">2</span>
+            <span class="kpi-target">Цель: 0 <span class="kpi-delta delta-down">↑ +1</span></span>
+        </div>
+        <div class="kpi-card" data-tooltip="Участники, с которыми не было связи более 14 дней. Риск оттока — требуется звонок куратора">
+            <span class="kpi-label">Участники без контакта</span>
+            <span class="kpi-value">12</span>
+            <span class="kpi-target">Цель: < 5 <span class="kpi-delta delta-down">↑ +4</span></span>
+        </div>
+    </div>
+
+    <!-- Блок 3: Удержание и Вовлеченность -->
+    <div class="grid grid-2">
+        <div class="card">
+            <h3>Удержание (по размеру группы)</h3>
+            <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Сколько участников остаётся в программе</p>
+            <div class="grid grid-3">
+                <div>
+                    <div class="stat-value" style="font-size: 20px;">188 → 151</div>
+                    <div class="stat-desc">Все 6 групп (1-й год)</div>
+                    <div class="badge badge-red" style="margin-top: 8px;">Отвал 19.7%</div>
+                </div>
+                <div>
+                    <div class="stat-value" style="font-size: 20px;">70 → 55</div>
+                    <div class="stat-desc">Продолжающие (Гр. 1 и 3)</div>
+                    <div class="badge badge-yellow" style="margin-top: 8px;">Общий отвал 21%</div>
+                </div>
+                <div>
+                    <div class="stat-value" style="font-size: 20px;">3.5%</div>
+                    <div class="stat-desc">Отвал 2-й год</div>
+                    <div class="badge badge-green" style="margin-top: 8px;">Лучше 1-го года</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Вовлечённость (по явке)</h3>
+            <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Насколько активно ходят участники</p>
+            <div class="engagement-grid">
+                <div class="engagement-item">
+                    <div class="engagement-value">87.7%</div>
+                    <div class="engagement-label">Встреча 1.1</div>
+                </div>
+                <div class="engagement-item">
+                    <div class="engagement-value">75.9%</div>
+                    <div class="engagement-label">Встреча 1.2</div>
+                </div>
+                <div class="engagement-item">
+                    <div class="engagement-value">69.1%</div>
+                    <div class="engagement-label">Встреча 1.3</div>
+                </div>
+                <div class="engagement-item">
+                    <div class="engagement-value">70.6%</div>
+                    <div class="engagement-label">Встреча 1.4</div>
+                </div>
+                <div class="engagement-item">
+                    <div class="engagement-value">77.2%</div>
+                    <div class="engagement-label">Встреча 2.1</div>
+                </div>
+                <div class="engagement-item">
+                    <div class="engagement-value">85.5%</div>
+                    <div class="engagement-label">Встреча 2.2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок 4: Динамика -->
+    <div class="dynamics-wrapper">
+        <div class="dynamics-card">
+            <h3>Динамика размера группы (удержание)</h3>
+            <p style="font-size: 13px; color: var(--text-sec); margin: 0 0 12px;">Численность участников по группам и встречам. Цель: 95% от старта</p>
             
-            <div class="nav-section">
-                <div class="nav-title">Основное</div>
-                <div class="nav-item active">
-                    <span class="nav-icon">🏠</span>
-                    <span>Главная</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">👥</span>
-                    <span>Группы</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">📅</span>
-                    <span>Встречи и оценки</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">🎯</span>
-                    <span>Доп. активности</span>
-                </div>
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-title">Участники</div>
-                <div class="nav-item">
-                    <span class="nav-icon">👤</span>
-                    <span>Участники</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">📆</span>
-                    <span>Расписание</span>
-                </div>
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-title">Команда</div>
-                <div class="nav-item">
-                    <span class="nav-icon">👨‍🏫</span>
-                    <span>Кураторы и наставники</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">📊</span>
-                    <span>Качество данных</span>
-                </div>
-                <div class="nav-item">
-                    <span class="nav-icon">📖</span>
-                    <span>Методология</span>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Header -->
-            <div class="header">
-                <h1 class="greeting">Доброе утро, Наталья 👋</h1>
-                <p class="subtitle">Вот ключевые показатели на сегодня. Обновлено: 24 декабря 2026, 09:15</p>
+            <svg class="line-chart-svg" viewBox="0 0 500 280" preserveAspectRatio="xMidYMid meet">
+                <line x1="40" y1="20" x2="40" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+                <line x1="40" y1="240" x2="480" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+                <line x1="40" y1="185" x2="480" y2="185" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="130" x2="480" y2="130" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="75" x2="480" y2="75" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="20" x2="480" y2="20" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
                 
-                <div class="header-controls">
-                    <div class="period-selector">
-                        <button class="period-btn">Сегодня</button>
-                        <button class="period-btn">7 дней</button>
-                        <button class="period-btn active">30 дней</button>
-                        <button class="period-btn">Квартал</button>
-                        <button class="period-btn">Год</button>
-                    </div>
-                    
-                    <div class="filters">
-                        <select class="filter-select">
-                            <option>Все группы</option>
-                            <option>Группа 1</option>
-                            <option>Группа 2</option>
-                            <option>Группа 3</option>
-                        </select>
-                        <select class="filter-select">
-                            <option>Все кураторы</option>
-                            <option>Иван Петров</option>
-                            <option>Мария Сидорова</option>
-                        </select>
-                        <select class="filter-select">
-                            <option>Все треки</option>
-                            <option>Цели</option>
-                            <option>Деньги</option>
-                            <option>Отношения</option>
-                        </select>
-                    </div>
-                </div>
+                <text x="35" y="244" font-size="10" fill="#6b7280" text-anchor="end">0</text>
+                <text x="35" y="189" font-size="10" fill="#6b7280" text-anchor="end">15</text>
+                <text x="35" y="134" font-size="10" fill="#6b7280" text-anchor="end">30</text>
+                <text x="35" y="79" font-size="10" fill="#6b7280" text-anchor="end">45</text>
+                <text x="35" y="24" font-size="10" fill="#6b7280" text-anchor="end">60</text>
+                
+                <text x="80" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.1</text>
+                <text x="160" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.2</text>
+                <text x="240" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.3</text>
+                <text x="320" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.4</text>
+                <text x="400" y="258" font-size="10" fill="#6b7280" text-anchor="middle">2.1</text>
+                <text x="460" y="258" font-size="10" fill="#6b7280" text-anchor="middle">2.2</text>
+                
+                <line x1="40" y1="83" x2="480" y2="83" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+                <text x="485" y="87" font-size="10" fill="#ef4444" font-weight="600">Цель: ~43 чел</text>
+                
+                <polyline points="80,148 160,148 240,144 320,144 400,163 460,166" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                <circle cx="80" cy="148" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.1: 25 чел</title></circle>
+                <circle cx="160" cy="148" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.2: 25 чел</title></circle>
+                <circle cx="240" cy="144" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.3: 26 чел</title></circle>
+                <circle cx="320" cy="144" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.4: 26 чел</title></circle>
+                <circle cx="400" cy="163" r="3" fill="#2563eb"><title>Группа 1, Встреча 2.1: 21 чел</title></circle>
+                <circle cx="460" cy="166" r="3" fill="#2563eb"><title>Группа 1, Встреча 2.2: 20 чел</title></circle>
+                
+                <polyline points="80,130 160,141 240,152 320,163" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                <circle cx="80" cy="130" r="3" fill="#10b981"><title>Группа 2, Встреча 1.1: 30 чел</title></circle>
+                <circle cx="160" cy="141" r="3" fill="#10b981"><title>Группа 2, Встреча 1.2: 26 чел</title></circle>
+                <circle cx="240" cy="152" r="3" fill="#10b981"><title>Группа 2, Встреча 1.3: 23 чел</title></circle>
+                <circle cx="320" cy="163" r="3" fill="#10b981"><title>Группа 2, Встреча 1.4: 19 чел</title></circle>
+                
+                <polyline points="80,75 160,101 240,90 320,101 400,101 460,105" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+                <circle cx="80" cy="75" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.1: 45 чел</title></circle>
+                <circle cx="160" cy="101" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.2: 36 чел</title></circle>
+                <circle cx="240" cy="90" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.3: 39 чел</title></circle>
+                <circle cx="320" cy="101" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.4: 36 чел</title></circle>
+                <circle cx="400" cy="101" r="3" fill="#f59e0b"><title>Группа 3, Встреча 2.1: 36 чел</title></circle>
+                <circle cx="460" cy="105" r="3" fill="#f59e0b"><title>Группа 3, Встреча 2.2: 35 чел</title></circle>
+                
+                <polyline points="80,155 160,155 240,155 320,188" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <circle cx="80" cy="155" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.1: 23 чел</title></circle>
+                <circle cx="160" cy="155" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.2: 23 чел</title></circle>
+                <circle cx="240" cy="155" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.3: 23 чел</title></circle>
+                <circle cx="320" cy="188" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.4: 14 чел</title></circle>
+                
+                <polyline points="80,181 160,181 240,181 320,181" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
+                <circle cx="80" cy="181" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.1: 16 чел</title></circle>
+                <circle cx="160" cy="181" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.2: 16 чел</title></circle>
+                <circle cx="240" cy="181" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.3: 16 чел</title></circle>
+                <circle cx="320" cy="181" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.4: 16 чел</title></circle>
+                
+                <polyline points="80,66 160,66 240,80 320,93" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+                <circle cx="80" cy="66" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.1: 49 чел</title></circle>
+                <circle cx="160" cy="66" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.2: 49 чел</title></circle>
+                <circle cx="240" cy="80" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.3: 44 чел</title></circle>
+                <circle cx="320" cy="93" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.4: 40 чел</title></circle>
+            </svg>
+            
+            <div class="group-legend">
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#2563eb"></span>Группа 1</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#10b981"></span>Группа 2</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#f59e0b"></span>Группа 3</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#ef4444"></span>Группа 4</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#8b5cf6"></span>Группа 5</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#ec4899"></span>Группа 6</div>
             </div>
-
-            <!-- KPI Cards -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Количество активных групп в текущем периоде">Активные группы</div>
-                        <div class="kpi-icon green">👥</div>
-                    </div>
-                    <div class="kpi-value">6</div>
-                    <div class="kpi-target">Цель: 8 групп</div>
-                    <div class="kpi-delta neutral">
-                        <span>—</span>
-                        <span>0% к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Средняя посещаемость основных встреч">Посещаемость</div>
-                        <div class="kpi-icon green">📊</div>
-                    </div>
-                    <div class="kpi-value">78%</div>
-                    <div class="kpi-target">Цель: 80%</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+3% к прошлому периоду</span>
-                    </div>
-                    <div class="kpi-sparkline">
-                        <canvas id="sparkline1"></canvas>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Средняя оценка встреч по 10-балльной шкале">Оценка встреч</div>
-                        <div class="kpi-icon blue">⭐</div>
-                    </div>
-                    <div class="kpi-value">8.4</div>
-                    <div class="kpi-target">Цель: 8.0</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+0.3 к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-yellow"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Доля участников, ответивших на опрос">Покрытие опросов</div>
-                        <div class="kpi-icon orange">📝</div>
-                    </div>
-                    <div class="kpi-value">62%</div>
-                    <div class="kpi-target">Цель: 70%</div>
-                    <div class="kpi-delta negative">
-                        <span>↓</span>
-                        <span>-5% к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Net Promoter Score: % промоутеров - % критиков">NPS</div>
-                        <div class="kpi-icon green">💚</div>
-                    </div>
-                    <div class="kpi-value">+42</div>
-                    <div class="kpi-target">Цель: +50</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+8 к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Customer Satisfaction Score">CSAT</div>
-                        <div class="kpi-icon green">😊</div>
-                    </div>
-                    <div class="kpi-value">4.3</div>
-                    <div class="kpi-target">Цель: 4.0 / 5.0</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+0.2 к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-yellow"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Customer Effort Score (ниже = лучше)">CES</div>
-                        <div class="kpi-icon orange">⚡</div>
-                    </div>
-                    <div class="kpi-value">2.8</div>
-                    <div class="kpi-target">Цель: ≤ 2.5</div>
-                    <div class="kpi-delta negative">
-                        <span>↑</span>
-                        <span>+0.3 (ухудшение)</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Сводный индекс удовлетворённости (0-100)">CSI</div>
-                        <div class="kpi-icon green">📈</div>
-                    </div>
-                    <div class="kpi-value">76</div>
-                    <div class="kpi-target">Цель: 80</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+4 к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Completion Rate: доля дошедших до завершения">COR</div>
-                        <div class="kpi-icon green">✅</div>
-                    </div>
-                    <div class="kpi-value">85%</div>
-                    <div class="kpi-target">Цель: 80%</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+5% к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-green"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Success Rate: доля выполнивших критерий успеха">Success Rate</div>
-                        <div class="kpi-icon green">🎯</div>
-                    </div>
-                    <div class="kpi-value">72%</div>
-                    <div class="kpi-target">Цель: 70%</div>
-                    <div class="kpi-delta positive">
-                        <span>↑</span>
-                        <span>+7% к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-red"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Группы с посещаемостью < 60% или оценкой < 7.0">Группы в риске</div>
-                        <div class="kpi-icon red">⚠️</div>
-                    </div>
-                    <div class="kpi-value">2</div>
-                    <div class="kpi-target">Цель: 0</div>
-                    <div class="kpi-delta negative">
-                        <span>↑</span>
-                        <span>+1 к прошлому периоду</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="status-indicator status-yellow"></div>
-                    <div class="kpi-header">
-                        <div class="kpi-label tooltip" data-tooltip="Участники без контакта > 14 дней">Участники без контакта</div>
-                        <div class="kpi-icon orange">🔔</div>
-                    </div>
-                    <div class="kpi-value">12</div>
-                    <div class="kpi-target">Цель: < 5</div>
-                    <div class="kpi-delta negative">
-                        <span>↑</span>
-                        <span>+4 к прошлому периоду</span>
-                    </div>
-                </div>
+            <div class="target-legend">
+                <span class="target-line-sample"></span>
+                <span>Целевой уровень удержания: 95% от старта группы</span>
             </div>
+        </div>
 
-            <!-- Charts Row -->
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Динамика посещаемости</div>
-                            <div class="chart-subtitle">Основные встречи по неделям</div>
-                        </div>
-                        <div class="chart-controls">
-                            <button class="chart-btn active">Посещаемость %</button>
-                            <button class="chart-btn">Количество</button>
-                            <button class="chart-btn">Оценки</button>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="attendanceChart"></canvas>
-                    </div>
+        <div class="dynamics-card">
+            <h3>Динамика посещаемости (вовлечённость)</h3>
+            <p style="font-size: 13px; color: var(--text-sec); margin: 0 0 12px;">Явка участников по группам и встречам. Цель: 95%</p>
+            
+            <svg class="line-chart-svg" viewBox="0 0 500 280" preserveAspectRatio="xMidYMid meet">
+                <line x1="40" y1="20" x2="40" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+                <line x1="40" y1="240" x2="480" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+                <line x1="40" y1="185" x2="480" y2="185" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="130" x2="480" y2="130" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="75" x2="480" y2="75" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="40" y1="20" x2="480" y2="20" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="2,2"/>
+                
+                <text x="35" y="244" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+                <text x="35" y="189" font-size="10" fill="#6b7280" text-anchor="end">25%</text>
+                <text x="35" y="134" font-size="10" fill="#6b7280" text-anchor="end">50%</text>
+                <text x="35" y="79" font-size="10" fill="#6b7280" text-anchor="end">75%</text>
+                <text x="35" y="24" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+                
+                <text x="80" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.1</text>
+                <text x="160" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.2</text>
+                <text x="240" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.3</text>
+                <text x="320" y="258" font-size="10" fill="#6b7280" text-anchor="middle">1.4</text>
+                <text x="400" y="258" font-size="10" fill="#6b7280" text-anchor="middle">2.1</text>
+                <text x="460" y="258" font-size="10" fill="#6b7280" text-anchor="middle">2.2</text>
+                
+                <line x1="40" y1="31" x2="480" y2="31" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+                <text x="485" y="35" font-size="10" fill="#ef4444" font-weight="600">Цель 95%</text>
+                
+                <polyline points="80,29 160,55 240,53 320,53 400,62 460,31" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                <circle cx="80" cy="29" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.1: 96%</title></circle>
+                <circle cx="160" cy="55" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.2: 84%</title></circle>
+                <circle cx="240" cy="53" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.3: 85%</title></circle>
+                <circle cx="320" cy="53" r="3" fill="#2563eb"><title>Группа 1, Встреча 1.4: 85%</title></circle>
+                <circle cx="400" cy="62" r="3" fill="#2563eb"><title>Группа 1, Встреча 2.1: 81%</title></circle>
+                <circle cx="460" cy="31" r="3" fill="#2563eb"><title>Группа 1, Встреча 2.2: 95%</title></circle>
+                
+                <polyline points="80,42 160,88 240,97 320,55" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                <circle cx="80" cy="42" r="3" fill="#10b981"><title>Группа 2, Встреча 1.1: 90%</title></circle>
+                <circle cx="160" cy="88" r="3" fill="#10b981"><title>Группа 2, Встреча 1.2: 69%</title></circle>
+                <circle cx="240" cy="97" r="3" fill="#10b981"><title>Группа 2, Встреча 1.3: 65%</title></circle>
+                <circle cx="320" cy="55" r="3" fill="#10b981"><title>Группа 2, Встреча 1.4: 84%</title></circle>
+                
+                <polyline points="80,35 160,27 240,71 320,117 400,75 460,64" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+                <circle cx="80" cy="35" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.1: 93%</title></circle>
+                <circle cx="160" cy="27" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.2: 97%</title></circle>
+                <circle cx="240" cy="71" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.3: 77%</title></circle>
+                <circle cx="320" cy="117" r="3" fill="#f59e0b"><title>Группа 3, Встреча 1.4: 56%</title></circle>
+                <circle cx="400" cy="75" r="3" fill="#f59e0b"><title>Группа 3, Встреча 2.1: 75%</title></circle>
+                <circle cx="460" cy="64" r="3" fill="#f59e0b"><title>Группа 3, Встреча 2.2: 80%</title></circle>
+                
+                <polyline points="80,97 160,134 240,134 320,145" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <circle cx="80" cy="97" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.1: 65%</title></circle>
+                <circle cx="160" cy="134" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.2: 48%</title></circle>
+                <circle cx="240" cy="134" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.3: 48%</title></circle>
+                <circle cx="320" cy="145" r="3" fill="#ef4444"><title>Группа 4, Встреча 1.4: 43%</title></circle>
+                
+                <polyline points="80,33 160,46 240,46 320,33" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
+                <circle cx="80" cy="33" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.1: 94%</title></circle>
+                <circle cx="160" cy="46" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.2: 88%</title></circle>
+                <circle cx="240" cy="46" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.3: 88%</title></circle>
+                <circle cx="320" cy="33" r="3" fill="#8b5cf6"><title>Группа 5, Встреча 1.4: 94%</title></circle>
+                
+                <polyline points="80,46 160,88 240,125 320,103" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+                <circle cx="80" cy="46" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.1: 88%</title></circle>
+                <circle cx="160" cy="88" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.2: 69%</title></circle>
+                <circle cx="240" cy="125" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.3: 52%</title></circle>
+                <circle cx="320" cy="103" r="3" fill="#ec4899"><title>Группа 6, Встреча 1.4: 62%</title></circle>
+            </svg>
+            
+            <div class="group-legend">
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#2563eb"></span>Группа 1</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#10b981"></span>Группа 2</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#f59e0b"></span>Группа 3</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#ef4444"></span>Группа 4</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#8b5cf6"></span>Группа 5</div>
+                <div class="group-legend-item"><span class="group-legend-dot" style="background:#ec4899"></span>Группа 6</div>
+            </div>
+            <div class="target-legend">
+                <span class="target-line-sample"></span>
+                <span>Целевой уровень посещаемости: 95%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок 5: Сравнение встреч -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Сравнение одинаковых встреч разных лет</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Как изменилась программа за год (1.1 vs 2.1, 1.2 vs 2.2)</p>
+        
+        <div class="grid grid-2">
+            <div>
+                <h4>Встреча 1.1 → 2.1 (Явка)</h4>
+                <div class="bar-legend">
+                    <span><span class="legend-dot" style="background: var(--primary);"></span> 1-й год</span>
+                    <span><span class="legend-dot" style="background: var(--warning);"></span> 2-й год</span>
                 </div>
-
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Воронка этапов</div>
-                            <div class="chart-subtitle">Конверсия и отвал</div>
+                <div class="chart-container">
+                    <div class="chart-row">
+                        <span class="chart-label">Группа 1</span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%;" title="24 чел"></div>
+                            <div class="bar bar-2" style="width: 70%;" title="17 чел (-29%)"></div>
                         </div>
                     </div>
-                    <div class="funnel-container">
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Старт</div>
-                            <div class="funnel-bar" style="width: 100%;">180</div>
-                            <div class="funnel-value">100%</div>
-                            <div class="funnel-conversion">—</div>
+                    <div class="chart-row">
+                        <span class="chart-label">Группа 3</span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%;" title="42 чел"></div>
+                            <div class="bar bar-2" style="width: 64%;" title="27 чел (-36%)"></div>
                         </div>
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Встреча 1.1</div>
-                            <div class="funnel-bar" style="width: 85%;">153</div>
-                            <div class="funnel-value">85%</div>
-                            <div class="funnel-conversion">-15%</div>
-                        </div>
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Встреча 1.2</div>
-                            <div class="funnel-bar" style="width: 78%;">140</div>
-                            <div class="funnel-value">78%</div>
-                            <div class="funnel-conversion">-8%</div>
-                        </div>
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Встреча 1.3</div>
-                            <div class="funnel-bar" style="width: 72%;">130</div>
-                            <div class="funnel-value">72%</div>
-                            <div class="funnel-conversion">-7%</div>
-                        </div>
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Встреча 1.4</div>
-                            <div class="funnel-bar" style="width: 68%;">122</div>
-                            <div class="funnel-value">68%</div>
-                            <div class="funnel-conversion">-6%</div>
-                        </div>
-                        <div class="funnel-stage">
-                            <div class="funnel-label">Завершение</div>
-                            <div class="funnel-bar" style="width: 65%; background: linear-gradient(90deg, #059669 0%, #10b981 100%);">117</div>
-                            <div class="funnel-value">65%</div>
-                            <div class="funnel-conversion">-5%</div>
+                    </div>
+                    <div class="chart-row">
+                        <span class="chart-label"><b>Всего</b></span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%; background: #1e40af;" title="66 чел"></div>
+                            <div class="bar bar-2" style="width: 66%; background: #d97706;" title="44 чел (-33%)"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Causes and Details -->
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Драйверы изменений</div>
-                            <div class="chart-subtitle">Что повлияло на посещаемость</div>
-                        </div>
-                    </div>
-                    <div style="padding: 20px 0;">
-                        <div style="margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 13px; font-weight: 500;">Пропуски встречи 1.4 (Группа 3)</span>
-                                <span style="font-size: 13px; color: #ef4444; font-weight: 600;">-12 п.п.</span>
-                            </div>
-                            <div style="height: 8px; background: #fee2e2; border-radius: 4px; overflow: hidden;">
-                                <div style="width: 60%; height: 100%; background: #ef4444;"></div>
-                            </div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 13px; font-weight: 500;">Отмена мероприятия (праздники)</span>
-                                <span style="font-size: 13px; color: #ef4444; font-weight: 600;">-8 п.п.</span>
-                            </div>
-                            <div style="height: 8px; background: #fee2e2; border-radius: 4px; overflow: hidden;">
-                                <div style="width: 40%; height: 100%; background: #ef4444;"></div>
-                            </div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 13px; font-weight: 500;">Низкая регистрация на эфир</span>
-                                <span style="font-size: 13px; color: #ef4444; font-weight: 600;">-5 п.п.</span>
-                            </div>
-                            <div style="height: 8px; background: #fee2e2; border-radius: 4px; overflow: hidden;">
-                                <div style="width: 25%; height: 100%; background: #ef4444;"></div>
-                            </div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 13px; font-weight: 500;">Улучшение напоминаний (Группа 1)</span>
-                                <span style="font-size: 13px; color: #10b981; font-weight: 600;">+6 п.п.</span>
-                            </div>
-                            <div style="height: 8px; background: #d1fae5; border-radius: 4px; overflow: hidden;">
-                                <div style="width: 30%; height: 100%; background: #10b981;"></div>
-                            </div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 13px; font-weight: 500;">Перенос на удобное время (Группа 2)</span>
-                                <span style="font-size: 13px; color: #10b981; font-weight: 600;">+4 п.п.</span>
-                            </div>
-                            <div style="height: 8px; background: #d1fae5; border-radius: 4px; overflow: hidden;">
-                                <div style="width: 20%; height: 100%; background: #10b981;"></div>
-                            </div>
-                        </div>
-                    </div>
+            <div>
+                <h4>Встреча 1.2 → 2.2 (Явка)</h4>
+                <div class="bar-legend">
+                    <span><span class="legend-dot" style="background: var(--primary);"></span> 1-й год</span>
+                    <span><span class="legend-dot" style="background: var(--warning);"></span> 2-й год</span>
                 </div>
-
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Группа × Встреча</div>
-                            <div class="chart-subtitle">Посещаемость по группам</div>
+                <div class="chart-container">
+                    <div class="chart-row">
+                        <span class="chart-label">Группа 1</span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%;" title="21 чел"></div>
+                            <div class="bar bar-2" style="width: 90%;" title="19 чел (-10%)"></div>
                         </div>
                     </div>
-                    <div style="padding: 20px 0;">
-                        <div style="display: grid; grid-template-columns: 80px repeat(4, 1fr); gap: 8px; margin-bottom: 8px;">
-                            <div></div>
-                            <div style="text-align: center; font-size: 11px; color: #9ca3af;">1.1</div>
-                            <div style="text-align: center; font-size: 11px; color: #9ca3af;">1.2</div>
-                            <div style="text-align: center; font-size: 11px; color: #9ca3af;">1.3</div>
-                            <div style="text-align: center; font-size: 11px; color: #9ca3af;">1.4</div>
+                    <div class="chart-row">
+                        <span class="chart-label">Группа 3</span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%;" title="35 чел"></div>
+                            <div class="bar bar-2" style="width: 80%;" title="28 чел (-20%)"></div>
                         </div>
-                        <div style="display: grid; grid-template-columns: 80px repeat(4, 1fr); gap: 8px; margin-bottom: 8px;">
-                            <div style="font-size: 12px; font-weight: 500;">Группа 1</div>
-                            <div style="background: #10b981; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">92%</div>
-                            <div style="background: #10b981; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">88%</div>
-                            <div style="background: #34d399; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">85%</div>
-                            <div style="background: #34d399; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">82%</div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: 80px repeat(4, 1fr); gap: 8px; margin-bottom: 8px;">
-                            <div style="font-size: 12px; font-weight: 500;">Группа 2</div>
-                            <div style="background: #10b981; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">85%</div>
-                            <div style="background: #34d399; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">80%</div>
-                            <div style="background: #6ee7b7; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">75%</div>
-                            <div style="background: #6ee7b7; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">78%</div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: 80px repeat(4, 1fr); gap: 8px; margin-bottom: 8px;">
-                            <div style="font-size: 12px; font-weight: 500;">Группа 3</div>
-                            <div style="background: #f59e0b; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">70%</div>
-                            <div style="background: #f59e0b; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">65%</div>
-                            <div style="background: #ef4444; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">58%</div>
-                            <div style="background: #ef4444; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">52%</div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: 80px repeat(4, 1fr); gap: 8px;">
-                            <div style="font-size: 12px; font-weight: 500;">Группа 4</div>
-                            <div style="background: #34d399; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">80%</div>
-                            <div style="background: #34d399; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">78%</div>
-                            <div style="background: #6ee7b7; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">75%</div>
-                            <div style="background: #6ee7b7; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px;">72%</div>
+                    </div>
+                    <div class="chart-row">
+                        <span class="chart-label"><b>Всего</b></span>
+                        <div class="chart-bars">
+                            <div class="bar bar-1" style="width: 100%; background: #1e40af;" title="56 чел"></div>
+                            <div class="bar bar-2" style="width: 83%; background: #d97706;" title="47 чел (-16.1%)"></div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Detail Table -->
-            <div class="table-card">
-                <div class="chart-header">
-                    <div>
-                        <div class="chart-title">Детализация по группам</div>
-                        <div class="chart-subtitle">Кликните на строку для drill-down</div>
-                    </div>
-                    <div class="chart-controls">
-                        <button class="chart-btn">Экспорт</button>
-                        <button class="chart-btn">Фильтры</button>
-                    </div>
-                </div>
+    <!-- Блок 6: Детализация по группам -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Детализация по группам (явка vs размер группы)</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Группа</th>
+                        <th>Куратор</th>
+                        <th>Годы</th>
+                        <th>Размер (1.1)</th>
+                        <th>Размер (1.4)</th>
+                        <th>Отвал размера</th>
+                        <th>Явка ср.</th>
+                        <th>Оценка</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>Группа 1</b></td><td>И. Петров</td><td>1-2</td><td>25</td><td>26</td><td><span class="badge badge-green">+4%</span></td><td>87.5%</td><td>9.45</td><td><span class="badge badge-green">Норма</span></td></tr>
+                    <tr><td><b>Группа 2</b></td><td>М. Сидорова</td><td>1</td><td>30</td><td>19</td><td><span class="badge badge-red">−37%</span></td><td>77.2%</td><td>9.15</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                    <tr><td><b>Группа 3</b></td><td>А. Иванов</td><td>1-2</td><td>45</td><td>36</td><td><span class="badge badge-yellow">−20%</span></td><td>79.7%</td><td>9.15</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                    <tr><td><b>Группа 4</b></td><td>Е. Козлова</td><td>1</td><td>23</td><td>14</td><td><span class="badge badge-red">−39%</span></td><td>50.9%</td><td>9.84</td><td><span class="badge badge-red">РИСК</span></td></tr>
+                    <tr><td><b>Группа 5</b></td><td>Д. Смирнов</td><td>1</td><td>16</td><td>16</td><td><span class="badge badge-green">0%</span></td><td>90.6%</td><td>9.35</td><td><span class="badge badge-green">Норма</span></td></tr>
+                    <tr><td><b>Группа 6</b></td><td>О. Новикова</td><td>1</td><td>49</td><td>40</td><td><span class="badge badge-yellow">−18%</span></td><td>68.0%</td><td>9.18</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Блок 7: Расписание мероприятий -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Расписание мероприятий — Декабрь 2026</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Цветовая кодировка: 🟢 Основные | 🔵 Эфиры | 🟡 Воркшопы | 🔴 Проблемные</p>
+        
+        <div class="calendar-header">
+            <div class="calendar-day-name">Пн</div>
+            <div class="calendar-day-name">Вт</div>
+            <div class="calendar-day-name">Ср</div>
+            <div class="calendar-day-name">Чт</div>
+            <div class="calendar-day-name">Пт</div>
+            <div class="calendar-day-name">Сб</div>
+            <div class="calendar-day-name">Вс</div>
+        </div>
+        
+        <div class="calendar-grid">
+            <div class="calendar-day"><div class="calendar-day-number">1</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">2</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">3</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">4</div><div class="calendar-event event-main">Гр.1: 1.4</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">5</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">6</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">7</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">8</div><div class="calendar-event event-stream">Эфир: IT</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">9</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">10</div><div class="calendar-event event-main">Гр.2: 1.4</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">11</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">12</div><div class="calendar-event event-workshop">Воркшоп</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">13</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">14</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">15</div><div class="calendar-event event-main">Гр.3: 1.4</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">16</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">17</div><div class="calendar-event event-stream">Эфир: Design</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">18</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">19</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">20</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">21</div><div class="calendar-event event-main">Гр.4: 1.4</div><div class="calendar-event event-risk">⚠</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">22</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">23</div><div class="calendar-event event-workshop">Воркшоп 2</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">24</div><div class="calendar-event event-main">Гр.5: 1.4</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">25</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">26</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">27</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">28</div><div class="calendar-event event-main">Гр.6: 1.4</div><div class="calendar-event event-risk">⚠</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">29</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">30</div><div class="calendar-event event-stream">Эфир: Analytics</div></div>
+            <div class="calendar-day"><div class="calendar-day-number">31</div></div>
+        </div>
+    </div>
+
+    <!-- Блок 8: Ближайшие мероприятия -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Ближайшие мероприятия</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Предстоящие встречи и события</p>
+        
+        <div class="upcoming-event">
+            <div class="event-title">Группа 5: Встреча 1.4</div>
+            <div class="event-details">Сегодня, 18:00 | Куратор: Дмитрий Смирнов</div>
+            <div class="event-status badge-green">Подтверждено</div>
+        </div>
+        
+        <div class="upcoming-event">
+            <div class="event-title">Эфир: Аналитика данных</div>
+            <div class="event-details">30 декабря, 19:00 | Регистрация: 45/60</div>
+            <div class="event-status badge-yellow">75% регистрация</div>
+        </div>
+        
+        <div class="upcoming-event">
+            <div class="event-title">Группа 6: Встреча 1.4</div>
+            <div class="event-details">28 декабря, 17:00 | Куратор: Ольга Новикова</div>
+            <div class="event-status badge-green">Подтверждено</div>
+        </div>
+    </div>
+
+    <!-- Блок 9: Кризис-менеджмент и Стратегия -->
+    <div class="grid grid-2" style="margin-top: 24px;">
+        <div class="card">
+            <h3>Кризис-менеджмент</h3>
+            <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Как разрешать сложные ситуации</p>
+            <ul class="task-list">
+                <li><div><div class="task-title">Расследование по Группе 4</div><div class="task-meta">Посещаемость 43%. Срок: 27 декабря</div></div><span class="badge badge-red">Новая</span></li>
+                <li><div><div class="task-title">Встреча с куратором Группы 6</div><div class="task-meta">Падение 88% → 62%. Срок: 26 декабря</div></div><span class="badge badge-yellow">Новая</span></li>
+                <li><div><div class="task-title">Тиражировать опыт Групп 1 и 5</div><div class="task-meta">Стабильно 87-91%. Срок: 10 января</div></div><span class="badge badge-green">В работе</span></li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Стратегические инициативы</h3>
+            <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Как достичь 10 000 за 10 лет?</p>
+            <ul class="task-list">
+                <li><div><div class="task-title">Масштабирование: 65 новых групп</div><div class="task-meta">Прогноз: +2 000 участников</div></div><span class="badge badge-green">В работе</span></li>
+                <li><div><div class="task-title">Расширение в регионы</div><div class="task-meta">Цель: 30% групп из регионов</div></div><span class="badge badge-yellow">Запустить</span></li>
+                <li><div><div class="task-title">Усиление онбординга после 1.1</div><div class="task-meta">Снизит отвал 1.1→1.2 на 15%</div></div><span class="badge badge-yellow">Запустить</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Блок 10: Юнит-экономика -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Юнит-экономика проекта</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Адаптировано под АНО «Поколение» · Данные на 2026 год · Юнит = 1 выпускник программы</p>
+
+        <div class="kpi-grid">
+            <div class="kpi-card" data-tooltip="Visitors — количество уникальных людей, узнавших о проекте за месяц через все каналы"><div class="kpi-header"><div class="kpi-label">Visitors (охват/мес)</div><div class="kpi-icon blue"></div></div><div><div class="kpi-value">850</div><div class="kpi-target">узнали о проекте</div></div></div>
+            <div class="kpi-card" data-tooltip="C1 — конверсия первого уровня: доля посетителей, ставших участниками программы"><div class="kpi-header"><div class="kpi-label">C1 (конверсия)</div><div class="kpi-icon green"></div></div><div><div class="kpi-value">20%</div><div class="kpi-target">→ 170 участников/год</div></div></div>
+            <div class="kpi-card" data-tooltip="AvPrice — средний доход на одного участника в год из грантов и спонсорских взносов"><div class="kpi-header"><div class="kpi-label">AvPrice (грант/спонсор)</div><div class="kpi-icon purple"></div></div><div><div class="kpi-value">52 000 ₽</div><div class="kpi-target">на участника/год</div></div></div>
+            <div class="kpi-card" data-tooltip="COGS — себестоимость программы на одного участника (материалы, площадки, наставники)"><div class="kpi-header"><div class="kpi-label">COGS (себестоимость)</div><div class="kpi-icon orange"></div></div><div><div class="kpi-value">8 000 ₽</div><div class="kpi-target">15.4% от AvPrice</div></div></div>
+            <div class="kpi-card" data-tooltip="CAC — стоимость привлечения одного участника (маркетинг, отбор, онбординг)"><div class="kpi-header"><div class="kpi-label">CAC (привлечение)</div><div class="kpi-icon orange"></div></div><div><div class="kpi-value">1 294 ₽</div><div class="kpi-target">220 000 / 170</div></div></div>
+            <div class="kpi-card" data-tooltip="LTV — совокупный доход от одного участника за всё время участия (3 года)"><div class="kpi-header"><div class="kpi-label">LTV (3 года участия)</div><div class="kpi-icon green"></div></div><div><div class="kpi-value">156 000 ₽</div><div class="kpi-target">3 × 52 000</div></div></div>
+            <div class="kpi-card" data-tooltip="LTV / CAC — соотношение ценности участника к стоимости его привлечения. Норма > 3"><div class="kpi-header"><div class="kpi-label">LTV / CAC</div><div class="kpi-icon green"></div></div><div><div class="kpi-value">120×</div><div class="kpi-target">норма > 3</div></div></div>
+            <div class="kpi-card" style="border-color:#10b981;background:#ecfdf5" data-tooltip="Net Profit — чистая прибыль проекта за год после всех расходов и налогов"><div class="kpi-header"><div class="kpi-label">Net Profit (год)</div><div class="kpi-icon green"></div></div><div><div class="kpi-value">6.18 млн ₽</div><div class="kpi-target">рент. 69.9%</div></div></div>
+        </div>
+
+        <div class="chart-card" style="margin-bottom:20px">
+            <div class="chart-header"><div><div class="chart-title">P&L по месяцам (тыс. ₽)</div><div class="chart-subtitle">Revenue → COGS → Gross → CAC → Marginal → Fix → Operational → Taxes → Net</div></div></div>
+            <div style="overflow-x:auto">
                 <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Группа</th>
-                            <th>Куратор</th>
-                            <th>Численность</th>
-                            <th>Посещаемость</th>
-                            <th>Оценка</th>
-                            <th>COR</th>
-                            <th>Участники в риске</th>
-                            <th>Статус</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>Показатель</th><th>Янв</th><th>Фев</th><th>Мар</th><th>Апр</th><th>Май</th><th>Июн</th><th>Июл</th><th>Авг</th><th>Сен</th><th>Окт</th><th>Ноя</th><th>Дек</th><th>Итого</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td><strong>Группа 1</strong><br><span style="font-size: 12px; color: #9ca3af;">Разработка</span></td>
-                            <td>Иван Петров</td>
-                            <td>32</td>
-                            <td>87%</td>
-                            <td>8.9</td>
-                            <td>92%</td>
-                            <td>2</td>
-                            <td><span class="badge badge-green">Норма</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Группа 2</strong><br><span style="font-size: 12px; color: #9ca3af;">Дизайн</span></td>
-                            <td>Мария Сидорова</td>
-                            <td>28</td>
-                            <td>80%</td>
-                            <td>8.2</td>
-                            <td>85%</td>
-                            <td>4</td>
-                            <td><span class="badge badge-green">Норма</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Группа 3</strong><br><span style="font-size: 12px; color: #9ca3af;">Аналитика</span></td>
-                            <td>Алексей Иванов</td>
-                            <td>30</td>
-                            <td style="color: #ef4444; font-weight: 600;">61%</td>
-                            <td style="color: #ef4444; font-weight: 600;">6.8</td>
-                            <td>68%</td>
-                            <td style="color: #ef4444; font-weight: 600;">12</td>
-                            <td><span class="badge badge-red">Риск</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Группа 4</strong><br><span style="font-size: 12px; color: #9ca3af;">Разработка</span></td>
-                            <td>Елена Козлова</td>
-                            <td>26</td>
-                            <td>76%</td>
-                            <td>7.9</td>
-                            <td>78%</td>
-                            <td>6</td>
-                            <td><span class="badge badge-yellow">Внимание</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Группа 5</strong><br><span style="font-size: 12px; color: #9ca3af;">Дизайн</span></td>
-                            <td>Дмитрий Смирнов</td>
-                            <td>34</td>
-                            <td>82%</td>
-                            <td>8.5</td>
-                            <td>88%</td>
-                            <td>3</td>
-                            <td><span class="badge badge-green">Норма</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Группа 6</strong><br><span style="font-size: 12px; color: #9ca3af;">Аналитика</span></td>
-                            <td>Ольга Новикова</td>
-                            <td>30</td>
-                            <td style="color: #f59e0b; font-weight: 600;">68%</td>
-                            <td>7.5</td>
-                            <td>75%</td>
-                            <td style="color: #f59e0b; font-weight: 600;">8</td>
-                            <td><span class="badge badge-yellow">Внимание</span></td>
-                        </tr>
+                        <tr><td><strong>Выручка</strong></td><td>619</td><td>619</td><td>442</td><td>707</td><td>707</td><td>796</td><td>884</td><td>0</td><td>1591</td><td>707</td><td>884</td><td>884</td><td><strong>8 840</strong></td></tr>
+                        <tr><td>COGS (15.4%)</td><td>95</td><td>95</td><td>68</td><td>109</td><td>109</td><td>122</td><td>136</td><td>0</td><td>245</td><td>109</td><td>136</td><td>136</td><td><strong>1 360</strong></td></tr>
+                        <tr style="background:#ecfdf5"><td><strong>Gross Profit</strong></td><td>524</td><td>524</td><td>374</td><td>598</td><td>598</td><td>673</td><td>748</td><td>0</td><td>1346</td><td>598</td><td>748</td><td>748</td><td><strong>7 480</strong></td></tr>
+                        <tr><td>CAC</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>18</td><td><strong>220</strong></td></tr>
+                        <tr style="background:#f0fdf4"><td><strong>Marginal Profit</strong></td><td>505</td><td>505</td><td>356</td><td>580</td><td>580</td><td>655</td><td>730</td><td>−18</td><td>1328</td><td>580</td><td>730</td><td>730</td><td><strong>7 260</strong></td></tr>
+                        <tr><td>Fix Costs (ФОТ+аренда)</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td><strong>600</strong></td></tr>
+                        <tr style="background:#f0fdf4"><td><strong>Operational Profit</strong></td><td>455</td><td>455</td><td>306</td><td>530</td><td>530</td><td>605</td><td>680</td><td>−68</td><td>1278</td><td>530</td><td>680</td><td>680</td><td><strong>6 660</strong></td></tr>
+                        <tr><td>Налоги (УСН 6%)</td><td>37</td><td>37</td><td>27</td><td>42</td><td>42</td><td>48</td><td>53</td><td>0</td><td>95</td><td>42</td><td>53</td><td>0</td><td><strong>477</strong></td></tr>
+                        <tr style="background:#ecfdf5;font-weight:600"><td><strong>Net Profit</strong></td><td>455</td><td>455</td><td>306</td><td>530</td><td>530</td><td>605</td><td>680</td><td>−68</td><td>1278</td><td>530</td><td>680</td><td>680</td><td><strong>6 183</strong></td></tr>
+                        <tr><td>Рентабельность</td><td>73.6%</td><td>73.6%</td><td>69.2%</td><td>75.0%</td><td>75.0%</td><td>76.0%</td><td>76.9%</td><td>0%</td><td>80.3%</td><td>75.0%</td><td>76.9%</td><td>76.9%</td><td><strong>69.9%</strong></td></tr>
                     </tbody>
                 </table>
             </div>
+        </div>
 
-            <!-- Actions Section -->
-            <div class="actions-grid">
-                <div class="action-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Риски и действия</div>
-                            <div class="chart-subtitle">Требуют внимания сегодня</div>
-                        </div>
-                    </div>
-                    
-                    <div class="action-item">
-                        <div class="action-priority priority-high"></div>
-                        <div class="action-content">
-                            <div class="action-title">Связаться с Группой 3</div>
-                            <div class="action-meta">Посещаемость упала до 52%. Ответственный: Алексей Иванов. Срок: сегодня</div>
-                        </div>
-                        <span class="action-status new">Новая</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-high"></div>
-                        <div class="action-content">
-                            <div class="action-title">12 участников без контакта > 14 дней</div>
-                            <div class="action-meta">Распределить по кураторам для звонка. Срок: 2 дня</div>
-                        </div>
-                        <span class="action-status in-progress">В работе</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-medium"></div>
-                        <div class="action-content">
-                            <div class="action-title">Перераспределить нагрузку куратора</div>
-                            <div class="action-meta">Алексей Иванов: 8 групп (норма 5). Передать 2 группы. Срок: неделя</div>
-                        </div>
-                        <span class="action-status new">Новая</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-medium"></div>
-                        <div class="action-content">
-                            <div class="action-title">Разобрать пропуски встречи 1.4</div>
-                            <div class="action-meta">Группа 3: 14 пропусков без уважительной причины. Срок: 3 дня</div>
-                        </div>
-                        <span class="action-status new">Новая</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-low"></div>
-                        <div class="action-content">
-                            <div class="action-title">Улучшить покрытие опросов</div>
-                            <div class="action-meta">Текущее: 62%, цель: 70%. Добавить напоминания. Срок: 2 недели</div>
-                        </div>
-                        <span class="action-status in-progress">В работе</span>
-                    </div>
-                </div>
-
-                <div class="action-card">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">Рекомендуемые эксперименты</div>
-                            <div class="chart-subtitle">Гипотезы для проверки</div>
-                        </div>
-                    </div>
-                    
-                    <div class="action-item">
-                        <div class="action-priority priority-medium"></div>
-                        <div class="action-content">
-                            <div class="action-title">Тест: SMS-напоминания vs Email</div>
-                            <div class="action-meta">Гипотеза: SMS увеличит посещаемость на 10%. Группа: 1 и 2. Срок: 1 месяц</div>
-                        </div>
-                        <span class="action-status new">Запустить</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-medium"></div>
-                        <div class="action-content">
-                            <div class="action-title">Упростить онбординг для новых участников</div>
-                            <div class="action-meta">Гипотеза: сократит отвал на старте на 15%. Группа: все новые. Срок: 2 месяца</div>
-                        </div>
-                        <span class="action-status new">Запустить</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-low"></div>
-                        <div class="action-content">
-                            <div class="action-title">Геймификация посещаемости</div>
-                            <div class="action-meta">Гипотеза: бейджи за 100% посещаемость увеличат engagement. Группа: 4. Срок: 3 месяца</div>
-                        </div>
-                        <span class="action-status new">Запустить</span>
-                    </div>
-
-                    <div class="action-item">
-                        <div class="action-priority priority-low"></div>
-                        <div class="action-content">
-                            <div class="action-title">Перенос встреч на вечер</div>
-                            <div class="action-meta">Гипотеза: увеличит посещаемость работающих участников на 20%. Группа: 5. Срок: 1 месяц</div>
-                        </div>
-                        <span class="action-status new">Запустить</span>
-                    </div>
-                </div>
+        <div class="chart-card">
+            <div class="chart-header"><div><div class="chart-title">Клиенты и охват</div><div class="chart-subtitle">Покупки, Visitors, конверсия по месяцам</div></div></div>
+            <table class="data-table">
+                <thead><tr><th>Показатель</th><th>Янв</th><th>Фев</th><th>Мар</th><th>Апр</th><th>Май</th><th>Июн</th><th>Июл</th><th>Авг</th><th>Сен</th><th>Окт</th><th>Ноя</th><th>Дек</th><th>Итого</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Участники</strong></td><td>12</td><td>12</td><td>9</td><td>14</td><td>14</td><td>15</td><td>17</td><td>0</td><td>31</td><td>14</td><td>17</td><td>17</td><td><strong>170</strong></td></tr>
+                    <tr><td><strong>Охват</strong></td><td>60</td><td>60</td><td>43</td><td>68</td><td>68</td><td>77</td><td>85</td><td>0</td><td>153</td><td>68</td><td>85</td><td>85</td><td><strong>850</strong></td></tr>
+                    <tr><td><strong>Конверсия C1</strong></td><td>7%</td><td>7%</td><td>5%</td><td>8%</td><td>8%</td><td>9%</td><td>10%</td><td>0%</td><td>18%</td><td>8%</td><td>10%</td><td>10%</td><td><strong>20%</strong></td></tr>
+                </tbody>
+            </table>
+            <div style="margin-top:12px;padding:10px;background:#fef2f2;border-radius:6px;font-size:11px">
+                <strong>Август = 0 выручки</strong> при CAC 18 тыс. — каникулы, нужен отдельный план (летний лагерь / онлайн-интенсив).
             </div>
-
-            <!-- Calendar -->
-            <div class="calendar-card">
-                <div class="chart-header">
-                    <div>
-                        <div class="chart-title">Расписание мероприятий — Декабрь 2026</div>
-                        <div class="chart-subtitle">Цветовая кодировка: 🟢 Основные | 🔵 Эфиры | 🟡 Воркшопы</div>
-                    </div>
-                    <div class="chart-controls">
-                        <button class="chart-btn">← Назад</button>
-                        <button class="chart-btn active">Декабрь</button>
-                        <button class="chart-btn">Вперёд →</button>
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 8px;">
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Пн</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Вт</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Ср</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Чт</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Пт</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Сб</div>
-                    <div style="text-align: center; font-size: 12px; font-weight: 600; color: #9ca3af;">Вс</div>
-                </div>
-
-                <div class="calendar-grid">
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">1</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">2</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">3</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">4</div>
-                        <div class="calendar-event event-main">Гр.1: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">5</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">6</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">7</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">8</div>
-                        <div class="calendar-event event-live">Эфир: IT</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">9</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">10</div>
-                        <div class="calendar-event event-main">Гр.2: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">11</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">12</div>
-                        <div class="calendar-event event-workshop">Воркшоп</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">13</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">14</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">15</div>
-                        <div class="calendar-event event-main">Гр.3: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">16</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">17</div>
-                        <div class="calendar-event event-live">Эфир: Design</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">18</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">19</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">20</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">21</div>
-                        <div class="calendar-event event-main">Гр.4: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">22</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">23</div>
-                        <div class="calendar-event event-workshop">Воркшоп 2</div>
-                    </div>
-                    <div class="calendar-day has-event" style="background: #fef3c7; border-color: #f59e0b;">
-                        <div class="calendar-day-number">24</div>
-                        <div class="calendar-event event-main">Гр.5: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">25</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">26</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">27</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">28</div>
-                        <div class="calendar-event event-main">Гр.6: 1.4</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">29</div>
-                    </div>
-                    <div class="calendar-day has-event">
-                        <div class="calendar-day-number">30</div>
-                        <div class="calendar-event event-live">Эфир: Analytics</div>
-                    </div>
-                    <div class="calendar-day">
-                        <div class="calendar-day-number">31</div>
-                    </div>
-                </div>
-
-                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-                    <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Ближайшие мероприятия</div>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
-                            <div>
-                                <div style="font-size: 13px; font-weight: 600;">Группа 5: Встреча 1.4</div>
-                                <div style="font-size: 12px; color: #9ca3af;">Сегодня, 18:00 | Куратор: Дмитрий Смирнов</div>
-                            </div>
-                            <span class="badge badge-green">Подтверждено</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
-                            <div>
-                                <div style="font-size: 13px; font-weight: 600;">Эфир: Аналитика данных</div>
-                                <div style="font-size: 12px; color: #9ca3af;">30 декабря, 19:00 | Регистрация: 45/60</div>
-                            </div>
-                            <span class="badge badge-yellow">75% регистрация</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
-                            <div>
-                                <div style="font-size: 13px; font-weight: 600;">Группа 6: Встреча 1.4</div>
-                                <div style="font-size: 12px; color: #9ca3af;">28 декабря, 17:00 | Куратор: Ольга Новикова</div>
-                            </div>
-                            <span class="badge badge-green">Подтверждено</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+        </div>
     </div>
 
-    <script>
-        // Sparkline chart
-        const sparklineCtx = document.getElementById('sparkline1').getContext('2d');
-        new Chart(sparklineCtx, {
-            type: 'line',
-            data: {
-                labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
-                datasets: [{
-                    data: [72, 74, 73, 75, 76, 75, 77, 76, 78, 78],
-                    borderColor: '#10b981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.4,
-                    pointRadius: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    x: { display: false },
-                    y: { display: false }
-                }
-            }
-        });
+    <!-- Блок 11: Ресурсы -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Ресурсы проекта</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Финансовые, человеческие и инфраструктурные ресурсы</p>
 
-        // Attendance chart
-        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
-        new Chart(attendanceCtx, {
-            type: 'line',
-            data: {
-                labels: ['Нед 1', 'Нед 2', 'Нед 3', 'Нед 4', 'Нед 5', 'Нед 6', 'Нед 7', 'Нед 8', 'Нед 9', 'Нед 10', 'Нед 11', 'Нед 12'],
-                datasets: [
-                    {
-                        label: 'Группа 1',
-                        data: [90, 88, 92, 85, 87, 90, 88, 91, 89, 92, 88, 87],
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.4,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Группа 2',
-                        data: [82, 80, 83, 78, 81, 79, 82, 80, 81, 83, 80, 80],
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.4,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Группа 3',
-                        data: [75, 72, 70, 68, 65, 62, 60, 58, 61, 59, 57, 52],
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.4,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Целевое значение',
-                        data: [80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80],
-                        borderColor: '#f59e0b',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        pointRadius: 0,
-                        fill: false
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            usePointStyle: true,
-                            padding: 20
-                        }
-                    },
-                    annotation: {
-                        annotations: {
-                            line1: {
-                                type: 'line',
-                                yMin: 80,
-                                yMax: 80,
-                                borderColor: '#f59e0b',
-                                borderWidth: 2,
-                                borderDash: [5, 5]
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        min: 40,
-                        max: 100,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    }
-                }
-            }
-        });
+        <div class="grid grid-3">
+            <div class="resource-card">
+                <div class="resource-title">Финансовые ресурсы (2026)</div>
+                <div class="resource-item"><span class="resource-label">Годовой бюджет</span><span class="resource-value">8.84 млн ₽</span></div>
+                <div class="resource-item"><span class="resource-label">Гранты и спонсоры</span><span class="resource-value">7.2 млн ₽ (81%)</span></div>
+                <div class="resource-item"><span class="resource-label">Собственные средства</span><span class="resource-value">1.64 млн ₽ (19%)</span></div>
+                <div class="resource-item"><span class="resource-label">Резервный фонд</span><span class="resource-value">450 тыс. ₽</span></div>
+            </div>
+            <div class="resource-card">
+                <div class="resource-title">Человеческие ресурсы</div>
+                <div class="resource-item"><span class="resource-label">Штат отдела</span><span class="resource-value">8 человек</span></div>
+                <div class="resource-item"><span class="resource-label">Кураторы</span><span class="resource-value">6 (1 на группу)</span></div>
+                <div class="resource-item"><span class="resource-label">Операционный менеджер</span><span class="resource-value">1 чел.</span></div>
+                <div class="resource-item"><span class="resource-label">Методолог</span><span class="resource-value">1 чел.</span></div>
+                <div class="resource-item"><span class="resource-label">Наставники</span><span class="resource-value">100+ предпринимателей</span></div>
+                <div class="resource-item"><span class="resource-label">Волонтеры</span><span class="resource-value">25 человек</span></div>
+            </div>
+            <div class="resource-card">
+                <div class="resource-title">Инфраструктура</div>
+                <div class="resource-item"><span class="resource-label">Площадки в Москве</span><span class="resource-value">3 коворкинга</span></div>
+                <div class="resource-item"><span class="resource-label">Онлайн-платформа</span><span class="resource-value">LMS + Zoom</span></div>
+                <div class="resource-item"><span class="resource-label">Региональные партнеры</span><span class="resource-value">12 организаций</span></div>
+                <div class="resource-item"><span class="resource-label">Оборудование</span><span class="resource-value">Ноутбуки × 50</span></div>
+            </div>
+        </div>
 
-        // Period selector interaction
-        document.querySelectorAll('.period-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
+        <div class="grid grid-2" style="margin-top: 20px;">
+            <div class="resource-card">
+                <div class="resource-title">Распределение бюджета</div>
+                <div class="resource-item"><span class="resource-label">ФОТ команды</span><span class="resource-value">600 тыс. ₽/мес (68%)</span></div>
+                <div class="resource-item"><span class="resource-label">Аренда площадок</span><span class="resource-value">120 тыс. ₽/мес (14%)</span></div>
+                <div class="resource-item"><span class="resource-label">Маркетинг и привлечение</span><span class="resource-value">220 тыс. ₽/год (2.5%)</span></div>
+                <div class="resource-item"><span class="resource-label">Материалы и оборудование</span><span class="resource-value">136 тыс. ₽/год (1.5%)</span></div>
+                <div class="resource-item"><span class="resource-label">Операционные расходы</span><span class="resource-value">1.36 млн ₽/год (14%)</span></div>
+            </div>
+            <div class="resource-card">
+                <div class="resource-title">Партнеры и спонсоры</div>
+                <div class="resource-item"><span class="resource-label">Крупные грантодатели</span><span class="resource-value">3 фонда</span></div>
+                <div class="resource-item"><span class="resource-label">Корпоративные спонсоры</span><span class="resource-value">12 компаний</span></div>
+                <div class="resource-item"><span class="resource-label">Государственная поддержка</span><span class="resource-value">2 программы</span></div>
+                <div class="resource-item"><span class="resource-label">Частные доноры</span><span class="resource-value">45 человек</span></div>
+                <div class="resource-item"><span class="resource-label">Средний чек спонсора</span><span class="resource-value">52 000 ₽/участник</span></div>
+            </div>
+        </div>
 
-        // Chart controls interaction
-        document.querySelectorAll('.chart-controls .chart-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const parent = this.parentElement;
-                parent.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
+        <div class="resource-card" style="margin-top: 20px;">
+            <div class="resource-title">Потребность в ресурсах для масштабирования</div>
+            <div class="grid grid-4">
+                <div><div style="font-size: 13px; color: var(--text-sec);">Доп. кураторы</div><div style="font-size: 18px; font-weight: 600;">+12 человек</div><div style="font-size: 12px; color: var(--text-sec);">для 65 новых групп</div></div>
+                <div><div style="font-size: 13px; color: var(--text-sec);">Бюджет на регионы</div><div style="font-size: 18px; font-weight: 600;">2.4 млн ₽</div><div style="font-size: 12px; color: var(--text-sec);">30% от общего</div></div>
+                <div><div style="font-size: 13px; color: var(--text-sec);">Площадки в регионах</div><div style="font-size: 18px; font-weight: 600;">+8 городов</div><div style="font-size: 12px; color: var(--text-sec);">партнерские пространства</div></div>
+                <div><div style="font-size: 13px; color: var(--text-sec);">IT-инфраструктура</div><div style="font-size: 18px; font-weight: 600;">+350 тыс. ₽</div><div style="font-size: 12px; color: var(--text-sec);">масштабирование LMS</div></div>
+            </div>
+        </div>
+    </div>
 
-        // Nav item interaction
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', function() {
-                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-    </script>
+    <!-- Блок 12: Критерии эффективности по кураторам -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Критерии эффективности по кураторам</h3>
+        <p style="font-size: 14px; color: var(--text-sec); margin: 0 0 16px;">Целевая нагрузка: 15–18 групп на куратора, 20–40 человек в группе</p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Куратор</th>
+                        <th>Группы</th>
+                        <th>Участники</th>
+                        <th>Посещаемость (Цель: ≥80%)</th>
+                        <th>Отвал в год (Цель: <15%)</th>
+                        <th>Ср. оценка (Цель: ≥8.5)</th>
+                        <th>Покрытие опросов (Цель: ≥85%)</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>И. Петров</b></td><td>1</td><td>25</td><td>87.5% 🟢</td><td>-4% 🟢</td><td>9.45 🟢</td><td>90% 🟢</td><td><span class="badge badge-green">Норма</span></td></tr>
+                    <tr><td><b>М. Сидорова</b></td><td>2</td><td>30</td><td>77.2% 🟡</td><td>-37% 🔴</td><td>9.15 🟢</td><td>91% 🟢</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                    <tr><td><b>А. Иванов</b></td><td>3</td><td>45</td><td>79.7% 🟡</td><td>-20% 🟡</td><td>9.15 🟢</td><td>88% 🟢</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                    <tr><td><b>Е. Козлова</b></td><td>4</td><td>23</td><td>50.9% 🔴</td><td>-39% 🔴</td><td>9.84 🟢</td><td>93% 🟢</td><td><span class="badge badge-red">РИСК</span></td></tr>
+                    <tr><td><b>Д. Смирнов</b></td><td>5</td><td>16</td><td>90.6% 🟢</td><td>0% 🟢</td><td>9.35 🟢</td><td>91% 🟢</td><td><span class="badge badge-green">Норма</span></td></tr>
+                    <tr><td><b>О. Новикова</b></td><td>6</td><td>49</td><td>68.0% 🔴</td><td>-18% 🟡</td><td>9.18 🟢</td><td>91% 🟢</td><td><span class="badge badge-yellow">Внимание</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Блок 13: Наставники -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Наставники: эффективность и критерии</h3>
+        <div class="grid grid-4" style="margin-bottom: 16px;">
+            <div class="kpi-card" data-tooltip="Количество наставников, проведших хотя бы одну встречу за текущий период"><span class="kpi-label">Активных наставников</span><span class="kpi-value">112</span><span class="kpi-target">Цель: 100+</span></div>
+            <div class="kpi-card" data-tooltip="Средняя оценка полезности материала и проведения встречи по результатам опросов участников (шкала 0-10)"><span class="kpi-label">Ср. оценка сессии</span><span class="kpi-value">9.4</span><span class="kpi-target">Цель: ≥ 9.0</span></div>
+            <div class="kpi-card" data-tooltip="Индекс лояльности наставника: % промоутеров минус % критиков среди участников его сессий"><span class="kpi-label">NPS наставника</span><span class="kpi-value">+68</span><span class="kpi-target">Цель: ≥ +60</span></div>
+            <div class="kpi-card" data-tooltip="Процент встреч, проведенных наставником строго по утвержденному расписанию без переносов и отмен"><span class="kpi-label">Выполнение плана встреч</span><span class="kpi-value">98%</span><span class="kpi-target">Цель: ≥ 95%</span></div>
+        </div>
+        
+        <h4 style="margin-top: 24px; margin-bottom: 12px;">Ключевые критерии оценки наставника:</h4>
+        <div class="grid grid-4">
+            <div class="kpi-card" data-tooltip="Оценка полезности материала участниками по итогам опроса должна быть ≥ 9.0 из 10"><span class="kpi-label">Качество контента</span><span class="kpi-value" style="font-size: 18px;">≥ 9.0 / 10</span><span class="kpi-target">Средняя оценка полезности</span></div>
+            <div class="kpi-card" data-tooltip="Активное использование интерактивов и высокий уровень вопросов от подростков во время сессии"><span class="kpi-label">Вовлечённость</span><span class="kpi-value" style="font-size: 18px;">Высокая</span><span class="kpi-target">Интерактивы и вопросы</span></div>
+            <div class="kpi-card" data-tooltip="Проведение встреч строго по расписанию и предоставление обратной связи куратору в течение 24 часов"><span class="kpi-label">Своевременность</span><span class="kpi-value" style="font-size: 18px;">< 24 часов</span><span class="kpi-target">Срок обратной связи</span></div>
+            <div class="kpi-card" data-tooltip="Отсутствие резких скачков отсева (< 10%) среди участников группы сразу после встречи с наставником"><span class="kpi-label">Влияние на удержание</span><span class="kpi-value" style="font-size: 18px;">< 10%</span><span class="kpi-target">Допустимый отвал</span></div>
+        </div>
+    </div>
+
+    <!-- Блок 14: Дополнительные мероприятия -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>Дополнительные мероприятия (Эфиры, Воркшопы, Нетворкинг)</h3>
+        <div class="grid grid-4">
+            <div class="kpi-card" data-tooltip="Общее количество дополнительных мероприятий (эфиры, воркшопы, нетворкинг), проведенных за текущий квартал"><span class="kpi-label">Всего проведено</span><span class="kpi-value">24</span><span class="kpi-target">за квартал</span></div>
+            <div class="kpi-card" data-tooltip="Средний процент зарегистрированных участников, фактически посетивших дополнительные мероприятия"><span class="kpi-label">Ср. посещаемость</span><span class="kpi-value">68%</span><span class="kpi-target">Цель: ≥ 70%</span></div>
+            <div class="kpi-card" data-tooltip="Средняя оценка качества дополнительного мероприятия по результатам пост-опроса участников (шкала 0-10)"><span class="kpi-label">Ср. оценка</span><span class="kpi-value">8.9</span><span class="kpi-target">Цель: ≥ 8.5</span></div>
+            <div class="kpi-card" data-tooltip="Процент участников дополнительных мероприятий, которые впоследствии записались на основные треки или углубленные активности"><span class="kpi-label">Конверсия в трек</span><span class="kpi-value">12%</span><span class="kpi-target">участников эфиров записались на доп. активности</span></div>
+        </div>
+    </div>
+
+    <!-- Блок 15: A/B тесты -->
+    <div class="card" style="margin-top: 24px;">
+        <h3>A/B тесты и эксперименты</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Гипотеза</th>
+                        <th>Метрика успеха</th>
+                        <th>Группа (A/B)</th>
+                        <th>Статус</th>
+                        <th>Результат / Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>SMS-напоминания вместо Email за 24ч до встречи</td><td>Рост посещаемости на 10%</td><td>Гр. 1 (SMS) vs Гр. 2 (Email)</td><td><span class="badge badge-yellow">В процессе</span></td><td>Промежуточный рост +4%. Продолжаем до конца месяца.</td></tr>
+                    <tr><td>Упрощенный онбординг (1 шаг вместо 3)</td><td>Снижение отвала на 1.1 → 1.2 на 15%</td><td>Все новые группы</td><td><span class="badge badge-green">Завершен</span></td><td>Отвал снизился на 18%. <b>Внедрить в стандарт.</b></td></tr>
+                    <tr><td>Геймификация: бейджи за 100% посещаемость</td><td>Рост engagement на 20%</td><td>Группа 4</td><td><span class="badge badge-red">Отклонен</span></td><td>Рост всего +3%. Не влияет на мотивацию данной возрастной группы.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <div class="grid grid-3" style="margin-top: 24px;">
+        <div class="card">
+            <h3>Качество данных</h3>
+            <div style="font-size: 14px;">
+                <p><b>Обновление:</b> Синхронизация 2 ч назад</p>
+                <p><b>Полнота:</b> Посещаемость 100%, Опросы 90.3%</p>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Участники</h3>
+            <div style="font-size: 14px;">
+                <p><b>Всего:</b> 188 в демо-выборке (3 200+ в проекте)</p>
+                <p><b>Возраст:</b> 15-19 лет</p>
+                <p><b>Согласие родителей:</b> 96%</p>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Команда</h3>
+            <div style="font-size: 14px;">
+                <p><b>Штат:</b> 8 из 8 (укомплектован)</p>
+                <p><b>Кураторы:</b> 6 человек</p>
+                <p><b>Наставники:</b> 100+ предпринимателей</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
 </body>
 </html>
